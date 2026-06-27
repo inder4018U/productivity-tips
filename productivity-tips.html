@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Productivity Tips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #1a1a2e;
+      --paper:   #f7f4ef;
+      --accent:  #3d6b8e;
+      --muted:   #8a8a9a;
+      --rule:    #d8d4cc;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    /* Card */
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 2.5rem 2.5rem 2rem;
+      position: relative;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 2.5rem;
+      width: 3rem;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .tip-number {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .tip-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      line-height: 1.55;
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .tip-category {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.2em 0.65em;
+      border-radius: 2px;
+      margin-top: 1.5rem;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.75rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .btn-next {
+      flex: 1;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 3px;
+      padding: 0.85rem 1.5rem;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .btn-next:hover  { background: var(--accent); }
+    .btn-next:active { transform: scale(0.98); }
+    .btn-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .progress {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Fade animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card.animate {
+      animation: fadeUp 0.3s ease forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card.animate { animation: none; }
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.72rem;
+      color: var(--rule);
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">Daily wisdom</p>
+    <h1>Work <em>smarter</em>,<br>not harder.</h1>
+  </header>
+
+  <div class="card" id="card" role="region" aria-live="polite" aria-label="Productivity tip">
+    <p class="tip-number" id="tipNumber">Tip 1 of 20</p>
+    <p class="tip-text"  id="tipText"></p>
+    <span class="tip-category" id="tipCategory"></span>
+  </div>
+
+  <div class="controls">
+    <button class="btn-next" id="btnNext" onclick="nextTip()">Next tip →</button>
+    <span class="progress" id="progress"></span>
+  </div>
+
+  <footer>Press Space or → for next tip</footer>
+
+  <script>
+    const tips = [
+      { text: "Break large tasks into 25-minute focused sprints with short breaks in between. Momentum builds faster than motivation.", category: "Focus" },
+      { text: "Write tomorrow's three most important tasks before you leave your desk today. Start the next day with intent, not inertia.", category: "Planning" },
+      { text: "Turn off all non-essential notifications during deep work. Your attention is the most finite resource you have.", category: "Focus" },
+      { text: "A two-minute rule: if a task takes less than two minutes, do it immediately rather than scheduling it.", category: "Efficiency" },
+      { text: "Schedule your hardest work for the hours when your energy is naturally highest — most people peak in the late morning.", category: "Energy" },
+      { text: "Keep a 'done list' alongside your to-do list. Seeing your progress reduces anxiety and sharpens motivation.", category: "Mindset" },
+      { text: "Single-task. Multitasking is a myth — what you're really doing is switching attention rapidly, and each switch has a cost.", category: "Focus" },
+      { text: "Batch similar tasks together. Answering all emails in one block wastes far less mental energy than handling them as they arrive.", category: "Efficiency" },
+      { text: "End meetings 10 minutes early. Use the buffer to capture action items while the conversation is still fresh.", category: "Meetings" },
+      { text: "The 'good enough' principle: perfectionism is procrastination wearing a responsible disguise. Ship, then refine.", category: "Mindset" },
+      { text: "Protect your mornings. Avoid checking email or social media for the first hour of your day — use it for your own priorities.", category: "Habits" },
+      { text: "Use templates for anything you do more than three times. Repeatability is the first step toward automation.", category: "Efficiency" },
+      { text: "Take a genuine lunch break away from your screen. Unfocused time is when your brain processes and consolidates what you've learned.", category: "Energy" },
+      { text: "When you feel stuck, change your environment. Even moving to a different chair can reset a stalled thought process.", category: "Creativity" },
+      { text: "Define 'done' before you start. A task without a clear finish line keeps expanding to fill whatever time you give it.", category: "Planning" },
+      { text: "Automate recurring decisions. Fewer choices — even small ones — preserve willpower for what actually matters.", category: "Habits" },
+      { text: "Say no to protect your yes. Every commitment you accept is a commitment to everything else you could have done instead.", category: "Mindset" },
+      { text: "Review your week on Friday afternoon, not Monday morning. Reflection works best before the weekend, not after.", category: "Planning" },
+      { text: "Keep a friction log. Any repeated obstacle in your workflow deserves a permanent fix, not just repeated tolerance.", category: "Efficiency" },
+      { text: "Rest is a productivity strategy. Consistent sleep, movement, and recovery compound over time just as surely as skills do.", category: "Energy" },
+    ];
+
+    let current = 0;
+    let seen = 0;
+    const order = [...Array(tips.length).keys()];
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+    shuffle(order);
+
+    function showTip(index) {
+      const tip = tips[order[index]];
+      document.getElementById('tipText').textContent     = tip.text;
+      document.getElementById('tipCategory').textContent = tip.category;
+      document.getElementById('tipNumber').textContent   = `Tip ${index + 1} of ${tips.length}`;
+      document.getElementById('progress').textContent    = `${index + 1} / ${tips.length}`;
+
+      const card = document.getElementById('card');
+      card.classList.remove('animate');
+      void card.offsetWidth; // reflow
+      card.classList.add('animate');
+    }
+
+    function nextTip() {
+      current = (current + 1) % tips.length;
+      if (current === 0) shuffle(order); // reshuffle when we loop
+      showTip(current);
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextTip();
+      }
+    });
+
+    // Init
+    showTip(current);
+  </script>
+</body>
+</html>
